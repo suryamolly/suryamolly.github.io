@@ -1,0 +1,202 @@
+export const metadata = {
+  role: "Product, architecture & engineering",
+  timeline: "Nov – Dec 2026",
+  platform: "Flutter · Android",
+  status: "Live on Google Play",
+  cover: "/projects/grumplings/cover.webp",
+  coverAlt: "Grumplings: cozy logic puzzles, grumpy little owls. The app icon next to a colored puzzle grid with owls placed on it.",
+  coverWidth: 1024,
+  coverHeight: 500,
+}
+
+<Stats
+  items={[
+    { value: "24 days", label: "First commit to Google Play" },
+    { value: "30+", label: "Dart packages in the monorepo" },
+    { value: "300", label: "Levels, each proven to have one solution" },
+    { value: "₹0", label: "Monthly backend cost" },
+  ]}
+/>
+
+## The problem
+
+Grumplings is a logic puzzle. Each grumpy owl needs its own spot on a colored grid: one per row, one per column, one per colored region, and no two may touch, not even diagonally.
+
+The rules take a minute to learn. The engineering is in what a player never sees:
+
+- **Every level must be fair.** A puzzle with two answers, or one that needs a guess, feels broken. So each of the 300 levels has to be *proven* to have exactly one solution that pure logic can reach.
+- **Hints and difficulty must feel human.** "Hard" should mean "needs a cleverer deduction", not "is bigger". Hints should point at the next step a person would actually take.
+- **Competitive features need a backend I can't afford to run.** A daily puzzle with a leaderboard, streaks and server-granted rewards needs a server that can't be cheated, on a budget of zero.
+- **It had to stay maintainable.** Ads, purchases, analytics, sign-in and storage all pull in SDKs that tend to leak into every screen.
+
+## Architecture
+
+The app is a Dart monorepo of more than 30 packages in three layers. The rule that holds it together: **dependencies only point down**, and CI rejects any change that breaks this.
+
+<ArchitectureDiagram
+  title="Layered Flutter monorepo"
+  caption="Features never import each other: a cross-feature need becomes an interface in the consumer's domain layer, wired up in the app. Only the platform layer may import third-party SDKs."
+  layers={[
+    {
+      name: "App",
+      note: "Composition root",
+      tone: "indigo",
+      items: [
+        { label: "apps/grumplings", detail: "DI wiring, routing, dev/prod flavors" },
+      ],
+    },
+    {
+      name: "Features",
+      note: "One package each, domain / data / presentation",
+      tone: "sky",
+      items: [
+        { label: "gameplay" }, { label: "progression" }, { label: "daily" }, { label: "streaks" },
+        { label: "leaderboard" }, { label: "economy" }, { label: "rewards" }, { label: "shop" },
+        { label: "collection" }, { label: "account" }, { label: "onboarding" }, { label: "settings" },
+      ],
+    },
+    {
+      name: "Core",
+      note: "Pure Dart, no I/O",
+      tone: "emerald",
+      items: [
+        { label: "grumplings_engine", detail: "rules, solver, hints, grading" },
+        { label: "grumplings_contracts", detail: "DTOs generated from OpenAPI" },
+        { label: "foundation", detail: "Result / Failure, Clock, Logger" },
+        { label: "design_system", detail: "tokens, theme-agnostic widgets" },
+      ],
+    },
+    {
+      name: "Platform",
+      note: "The only layer allowed to touch SDKs",
+      tone: "amber",
+      items: [
+        { label: "storage", detail: "Drift / SQLite" },
+        { label: "remote", detail: "Worker API, Remote Config, push" },
+        { label: "ads", detail: "AdMob + consent" },
+        { label: "purchases", detail: "Play Billing" },
+        { label: "analytics", detail: "Firebase, Crashlytics" },
+        { label: "auth", detail: "Firebase Auth" },
+        { label: "theme_kit", detail: "swappable character packs" },
+        { label: "+ 7 more", detail: "audio, haptics, notifications…" },
+      ],
+    },
+    {
+      name: "Services",
+      note: "Free tiers only, no card on file",
+      tone: "zinc",
+      items: [
+        { label: "Cloudflare Worker + D1", detail: "game API, scores, wallet ledger" },
+        { label: "Firebase (Spark)", detail: "identity, analytics, config, push" },
+        { label: "AdMob", detail: "rewarded ads, server-side verification" },
+      ],
+    },
+  ]}
+/>
+
+Each feature follows Clean Architecture on its own: a pure-Dart `domain` layer with entities and use cases, a `data` layer that talks to platform packages, and a `presentation` layer with BLoC. Use cases return a sealed `Result` instead of throwing, so being offline or hitting a server quota is a normal state the UI handles, not a crash. The game stays fully playable offline.
+
+## A solver that thinks like a player
+
+The heart of the game is `grumplings_engine`, a pure-Dart package with no Flutter and no I/O. Besides the rules and a validator, it contains a **human-style solver**: instead of brute-force search, it applies 10 deduction techniques in a fixed order, always picking the cheapest one that makes progress. They range from "a region with one free cell gets the owl" to a bounded one-step contradiction ("if I put one here, that row is left empty").
+
+That one solver does three jobs:
+
+1. **Proves fairness.** If it can't finish a board with those 10 techniques, the board needs guessing, and it's rejected.
+2. **Grades difficulty.** Each technique has a weight, and a level's score is the sum of the deductions it needs. That's how "hard" comes to mean "needs cleverer thinking", not "is bigger".
+3. **Powers hints.** The Reveal hint places the owl the solver would place next, so the hint matches how a person would reason.
+
+Levels are made offline by a command-line tool, `level_forge`, that runs the engine in a pipeline:
+
+<Flow
+  title="level_forge: how every level is made"
+  caption="Each run is seeded, so the same command always produces the same levels. The golden vectors keep the Dart engine and the TypeScript server in agreement."
+  steps={[
+    { label: "Generate", detail: "Seeded random boards and regions" },
+    { label: "Verify", detail: "Exactly one solution, reachable by logic alone" },
+    { label: "Grade", detail: "Score from the solver's techniques → easy to expert" },
+    { label: "Export", detail: "Level packs, daily schedules and golden test vectors", tone: "emerald" },
+  ]}
+/>
+
+## A backend on a zero budget
+
+The daily puzzle, leaderboard, streaks and rewards all need a server the player can't fool. The constraint was a running cost of ₹0 with no payment card on any account, so nothing can quietly start billing.
+
+The answer was a **Cloudflare Worker with a D1 database**, written in TypeScript against an OpenAPI contract, alongside **Firebase on the free Spark plan** for sign-in, analytics, config and push.
+
+<Flow
+  title="How a daily solve is scored"
+  steps={[
+    { label: "Solve", detail: "Player finishes the daily puzzle on the device" },
+    { label: "Sync", detail: "App sends placements and time with a Firebase ID token" },
+    { label: "Verify", detail: "Worker checks the token and re-runs the rule validator", tone: "amber" },
+    { label: "Record", detail: "Score and rewards written to D1, the source of truth", tone: "emerald" },
+  ]}
+/>
+
+The Worker re-implements the engine's validator in TypeScript. To keep two languages from drifting apart, `level_forge` exports **golden vectors**, and both the Dart engine and the Worker must agree on every one of them in CI. At about 12 API calls per player per day, the free tier carries roughly 7,000–8,000 daily players before the first $5/month upgrade.
+
+## Key decisions
+
+<Decision
+  title="Every third-party SDK sits behind an interface we own"
+  rejected="calling AdMob, Firebase, Drift and Play Billing straight from feature code"
+>
+  Each SDK has exactly one adapter package in the platform layer, and the interfaces only expose our own types. Features can be tested with fakes, an SDK can be swapped by changing one package, and the privacy inventory has one place to look per SDK. A script in CI (`check_deps.dart`) enforces the rule on every pull request.
+</Decision>
+
+<Decision
+  title="One solver for fairness, difficulty and hints"
+  rejected="a brute-force solver to check uniqueness, plus separate heuristics for grading and hints"
+>
+  Because the solver reasons the way a player does, the same 10 techniques prove a level needs no guessing, score its difficulty and pick the next hint. There's one implementation to test instead of three that could disagree.
+</Decision>
+
+<Decision
+  title="Cloudflare Workers and D1 instead of a paid backend"
+  rejected="Firebase Cloud Functions and Firestore on the pay-as-you-go plan"
+>
+  The free tiers stop at their limit instead of billing, so there's no risk of a surprise invoice. In exchange, limits are a real state the app must handle: a server quota error is a normal `QuotaFailure`, and the game keeps working offline.
+</Decision>
+
+<Decision
+  title="The server's ledger is the truth, but players never wait for it"
+  rejected="blocking the screen until a rewarded ad is confirmed"
+>
+  Rewards are only granted on the server, and ad rewards only after AdMob's server-side verification. The app shows them instantly as pending values and folds in the confirmed balance on the next sync, so the economy is cheat-resistant without making anyone stare at a spinner.
+</Decision>
+
+<Decision
+  title="Game logic emits outcomes, not animations"
+  rejected="BLoCs that tell the owl which pose to play"
+>
+  The gameplay BLoC emits domain outcomes such as "placement rejected: touching". The presentation layer maps each one to a pose in the active character pack. New characters and seasonal themes are new asset packs, not new game logic.
+</Decision>
+
+## Built with AI agents, run like a team
+
+I wrote the product design, the specs (engine API, data schema, level format, an OpenAPI contract) and a build plan of milestones with acceptance criteria before any code. Then I built it with **Claude Code**, one milestone per session, with a `CLAUDE.md` file as the engineering contract: architecture rules, conventions and a definition of done.
+
+Every milestone landed as a pull request that I reviewed before the next one started: 88 merged PRs from first commit to production. Decisions made along the way were written back into the specs as dated notes, so the documents stayed the source of truth. The test suite (178 Dart test files, plus the golden vectors) ran in CI on every change. That's what made agent-written code safe to ship: the architecture was enforced by tooling, not by memory.
+
+## Screens
+
+<PhoneGallery
+  images={[
+    { src: "/projects/grumplings/01-gameplay.webp", alt: "A 7×7 daily puzzle mid-solve, with owls placed, wrong cells crossed out and the three rules shown above the board", label: "Gameplay" },
+    { src: "/projects/grumplings/03-home.webp", alt: "Home screen with Scowl the owl, a Play button for level 4 and today's daily puzzle", label: "Home" },
+    { src: "/projects/grumplings/04-level-map.webp", alt: "Chapter 1 level map with level 17 up next and earlier levels starred", label: "Level map" },
+    { src: "/projects/grumplings/02-win.webp", alt: "Daily puzzle solved screen with stars, solve time, hearts left and Treats earned", label: "Solved" },
+    { src: "/projects/grumplings/06-streak.webp", alt: "Streak screen showing day 1 of the week and a progress bar to the next chest of Treats", label: "Streak" },
+  ]}
+/>
+
+## Results
+
+- **Live on Google Play**, 24 days after the first commit, including Google's 14-day closed test.
+- **300 levels** from gentle 5×5 boards to 9×9 grids, each machine-checked for a unique, logic-only solution.
+- **Six languages** at launch: English, Hindi, Spanish, Portuguese, German and French.
+- **Fair by design**: no ads in the middle of a puzzle, a one-time purchase removes ads between levels, colorblind patterns for every region and reduced-motion support.
+- **Listed on [It's All Widgets](https://itsallwidgets.com/grumplings-sudoku-logic-puzzle)**, the Flutter community's showcase of apps built with Flutter.
+- **A ₹0 backend** that can grow to thousands of daily players before it costs anything.

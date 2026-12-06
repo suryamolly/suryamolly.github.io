@@ -2,7 +2,7 @@ export interface Project {
   id: string;
   title: string;
   tagline: string;
-  category: "Flagship" | "Agentic AI" | "Open Source" | "System Engineering" | "Architecture";
+  category: "Flagship" | "Indie Product" | "Agentic AI" | "Open Source" | "System Engineering" | "Architecture";
   description: string;
   highlights: string[];
   tags: string[];
@@ -13,6 +13,8 @@ export interface Project {
     live?: string;
     playStore?: string;
     appStore?: string;
+    /** Listing on itsallwidgets.com; shown as its official badge. */
+    itsAllWidgets?: string;
   };
   featured?: boolean;
 }
@@ -54,6 +56,8 @@ export interface Education {
 }
 
 export interface SpeakingEngagement {
+  /** URL slug: the talk's page is /talks/<id>/ */
+  id: string;
   title: string;
   event: string;
   location: string;
@@ -63,6 +67,8 @@ export interface SpeakingEngagement {
   highlights?: string[];
   link?: string;
   tags: string[];
+  /** Photo shown on the speaking card. */
+  image?: { src: string; alt: string };
 }
 
 export const portfolioData = {
@@ -79,6 +85,7 @@ export const portfolioData = {
     medium: "https://medium.com/@suryamouly",
     pubDev: "https://pub.dev/packages/muscle_mapper",
     verifiedPublisher: "https://pub.dev/publishers/suryamouly.in",
+    flutterPro: "https://flutterpro.dev/suryamouly",
     resumeUrl: "#contact", // Can link to a hosted PDF or modal
     yearsOfExperience: "10+",
     avatarUrl: "/profile.png",
@@ -125,6 +132,27 @@ export const portfolioData = {
   },
 
   projects: [
+    {
+      id: "grumplings",
+      title: "Grumplings (Logic Puzzle Game)",
+      tagline: "Flutter Puzzle Game on a Modular Monorepo, a Pure-Dart Solver Engine & a Zero-Cost Serverless Backend",
+      category: "Indie Product",
+      description:
+        "A cozy logic puzzle game for Android, published under HatchLogic and live on Google Play. Every grumpy owl needs its own row, column and colored region, and every level is machine-proven to have exactly one solution reachable by logic alone. Owned end to end: product design, game engine, level generator, backend, monetization and store release.",
+      highlights: [
+        "Modular Monorepo: 30+ Dart packages split into core, features and platform layers, with Clean Architecture per feature and dependency rules enforced in CI.",
+        "The Wrapper Rule: only platform packages may import third-party SDKs (AdMob, Firebase, Drift, Play Billing). Each sits behind an interface we own, so features stay testable and vendors stay swappable.",
+        "Human-Style Solver: a pure-Dart engine with 10 deduction techniques drives hints and difficulty grading, and the level_forge CLI generates, verifies and grades every level.",
+        "Zero-Cost Backend: a Cloudflare Worker with D1 behind an OpenAPI contract, plus Firebase on the free Spark plan. Rewards are server-granted and ad rewards are verified with AdMob SSV.",
+      ],
+      tags: ["Flutter", "Dart", "Clean Architecture", "BLoC", "Monorepo", "Cloudflare Workers", "D1", "Firebase", "TypeScript", "Agentic AI"],
+      metrics: "Live on Google Play • 300 Levels • 6 Languages",
+      links: {
+        playStore: "https://play.google.com/store/apps/details?id=in.hatchlogic.puzzlegrid",
+        itsAllWidgets: "https://itsallwidgets.com/grumplings-sudoku-logic-puzzle",
+      },
+      featured: true,
+    },
     {
       id: "miles-and-more",
       title: "Miles & More (Lufthansa Group)",
@@ -480,6 +508,27 @@ export const portfolioData = {
 
   speaking: [
     {
+      id: "flo-2026-graph-rag",
+      title: "Stop Playing Hide-and-Seek: How Graph RAG Solves the LLM Context Crisis",
+      event: "Nagarro FLO 2026 · Rapid Talk Stage",
+      location: "Level 12 North, Nagarro",
+      date: "9 Oct 2026",
+      role: "Lightning Talk",
+      description:
+        "A speed talk on why vector search finds the right chunks but misses how they connect, and how GraphRAG fixes it: an LLM turns documents into a knowledge graph at indexing time, so answers can follow relationships, summarize a whole corpus and show exactly where each fact came from.",
+      highlights: [
+        "Showed where top-k vector retrieval breaks down: questions whose answer is spread across documents that never mention each other.",
+        "Walked through the two upgrades to a standard RAG pipeline: an LLM-built knowledge graph at indexing time, and graph walks or community summaries at query time.",
+        "Made the case for traceable answers, and for a hybrid router that sends simple lookups to a vector DB and connected questions to the graph.",
+      ],
+      tags: ["GraphRAG", "RAG", "Knowledge Graphs", "LLMs", "Enterprise AI", "Nagarro FLO"],
+      image: {
+        src: "/talks/flo-2026-graph-rag/photo-pointing.webp",
+        alt: "Surya Mouly on the Rapid Talk Stage at Nagarro FLO 2026, pointing at a slide of the GraphRAG pipeline",
+      },
+    },
+    {
+      id: "flo-2025-chain-of-thought",
       title: "Teaching AI to Think: Chain of Thought in Action",
       event: "Nagarro FLO 2025 (Global Innovation Showcase)",
       location: "Global / Nagarro",
@@ -496,6 +545,7 @@ export const portfolioData = {
       tags: ["Generative AI", "Chain of Thought (CoT)", "LLMs", "Prompt Engineering", "Enterprise AI", "Nagarro FLO"],
     },
     {
+      id: "fluttercon-droidcon-berlin-2025",
       title: "Fluttercon Europe 2025 & droidcon Berlin",
       event: "Fluttercon Europe & droidcon Berlin",
       location: "Berlin, Germany 🇩🇪",

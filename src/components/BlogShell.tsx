@@ -5,14 +5,21 @@ import { portfolioData } from "@/data/portfolio";
 import { GithubIcon, LinkedinIcon } from "./icons";
 import { ThemeToggle } from "./ThemeToggle";
 
-/** Page frame for blog pages: top bar, content area, footer. */
+const navActive = "font-medium text-zinc-950 dark:text-white bg-zinc-100 dark:bg-zinc-900";
+const navIdle =
+  "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors";
+
+/** Page frame for sub-pages (blog, projects, talks): top bar, content area, footer. */
 export function BlogShell({
   children,
   wide = false,
+  active = "blog",
 }: {
   children: React.ReactNode;
   /** Wider column for pages with a sidebar (post pages). */
   wide?: boolean;
+  /** Which top-bar link to highlight; null for none (e.g. talk pages). */
+  active?: "blog" | "projects" | null;
 }) {
   const { personal } = portfolioData;
   const width = wide ? "max-w-6xl" : "max-w-5xl";
@@ -40,13 +47,19 @@ export function BlogShell({
           <nav className="flex items-center gap-1 text-sm">
             <Link
               href="/"
-              className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+              className={`hidden sm:inline-flex px-3 py-1.5 rounded-lg ${navIdle}`}
             >
               Portfolio
             </Link>
             <Link
+              href="/projects/"
+              className={`px-3 py-1.5 rounded-lg ${active === "projects" ? navActive : navIdle}`}
+            >
+              Projects
+            </Link>
+            <Link
               href="/blog/"
-              className="px-3 py-1.5 rounded-lg font-medium text-zinc-950 dark:text-white bg-zinc-100 dark:bg-zinc-900"
+              className={`px-3 py-1.5 rounded-lg ${active === "blog" ? navActive : navIdle}`}
             >
               Blog
             </Link>

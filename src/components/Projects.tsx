@@ -3,14 +3,16 @@
 import * as React from "react";
 import { motion } from "framer-motion";
 import { portfolioData, Project } from "@/data/portfolio";
-import { ExternalLink, Package, Smartphone, Sparkles, CheckCircle2, Globe } from "lucide-react";
-import { GithubIcon } from "@/components/icons";
+import Link from "next/link";
+import { ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
+import { ProjectLinks } from "@/components/projects/ProjectLinks";
 
-export function Projects() {
+/** Every category that has a project, in order of first appearance. */
+const categories = ["All", ...new Set(portfolioData.projects.map((p) => p.category))];
+
+export function Projects({ caseStudyIds = [] }: { caseStudyIds?: string[] }) {
   const { projects } = portfolioData;
   const [selectedCategory, setSelectedCategory] = React.useState<string>("All");
-
-  const categories = ["All", "Flagship", "Agentic AI", "Open Source", "System Engineering"];
 
   const filteredProjects =
     selectedCategory === "All"
@@ -80,7 +82,7 @@ export function Projects() {
 
                 {/* Project Title & Tagline */}
                 <h3 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight mb-2 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                  {project.title}
+                  <Link href={`/projects/${project.id}/`}>{project.title}</Link>
                 </h3>
                 <p className="text-sm font-medium text-sky-600 dark:text-sky-400 mb-4">
                   {project.tagline}
@@ -96,7 +98,8 @@ export function Projects() {
                   <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2">
                     Key Architectural Accomplishments
                   </h4>
-                  {project.highlights.map((highlight, hIndex) => (
+                  {/* The full list lives on the project page. */}
+                  {project.highlights.slice(0, 2).map((highlight, hIndex) => (
                     <div key={hIndex} className="flex items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-300">
                       <CheckCircle2 className="w-3.5 h-3.5 text-sky-500 shrink-0 mt-0.5" />
                       <span>{highlight}</span>
@@ -120,66 +123,14 @@ export function Projects() {
 
                 {/* Links */}
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  {project.links.live && (
-                    <a
-                      href={project.links.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white shadow-xs transition-all"
-                    >
-                      <Globe className="w-3.5 h-3.5" />
-                      <span>Live Platform</span>
-                      <ExternalLink className="w-3 h-3 opacity-70" />
-                    </a>
-                  )}
-
-                  {project.links.pubDev && (
-                    <a
-                      href={project.links.pubDev}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white shadow-xs transition-colors"
-                    >
-                      <Package className="w-3.5 h-3.5" />
-                      <span>View on pub.dev</span>
-                    </a>
-                  )}
-
-                  {project.links.github && (
-                    <a
-                      href={project.links.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
-                    >
-                      <GithubIcon className="w-3.5 h-3.5" />
-                      <span>GitHub Repo</span>
-                    </a>
-                  )}
-
-                  {project.links.playStore && (
-                    <a
-                      href={project.links.playStore}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
-                    >
-                      <Smartphone className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Google Play</span>
-                    </a>
-                  )}
-
-                  {project.links.appStore && (
-                    <a
-                      href={project.links.appStore}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 text-sky-500" />
-                      <span>App Store</span>
-                    </a>
-                  )}
+                  <Link
+                    href={`/projects/${project.id}/`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 transition-opacity group/cs"
+                  >
+                    <span>{caseStudyIds.includes(project.id) ? "Read case study" : "Project details"}</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover/cs:translate-x-0.5 transition-transform" />
+                  </Link>
+                  <ProjectLinks links={project.links} />
                 </div>
               </div>
             </motion.article>

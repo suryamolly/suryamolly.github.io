@@ -10,8 +10,13 @@ import { Speaking } from "@/components/Speaking";
 import { Publications } from "@/components/Publications";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
+import { getProjects, hasCaseStudy } from "@/lib/projects";
 
 export default function Home() {
+  const caseStudyIds = getProjects()
+    .map((project) => project.id)
+    .filter(hasCaseStudy);
+
   return (
     <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 selection:bg-sky-500/20 selection:text-sky-400">
       {/* Background grid pattern */}
@@ -27,7 +32,7 @@ export default function Home() {
           <Hero />
           <Metrics />
           <About />
-          <Projects />
+          <Projects caseStudyIds={caseStudyIds} />
           <Experience />
           <Education />
           <Skills />

@@ -1,0 +1,89 @@
+export const metadata = {
+  stage: "Rapid Talk Stage, Level 12 North",
+  dateLong: "Friday, 9 October 2026",
+  format: "Speed talk",
+  cover: "/talks/flo-2026-graph-rag/photo-pointing.webp",
+  coverAlt: "Surya Mouly on the Rapid Talk Stage at Nagarro FLO 2026, pointing at the 'Stop searching. Start mapping' slide",
+  coverWidth: 1600,
+  coverHeight: 1067,
+}
+
+Most enterprise AI assistants today use the same recipe: split documents into chunks, turn them into vectors, and hand the closest matches to an LLM. It works well for "what does clause 7 say?". It falls apart when the answer depends on how several facts **connect**.
+
+This speed talk at Nagarro FLO 2026 was about that gap, and about GraphRAG, the technique that closes it by giving the model a map instead of a pile of search results.
+
+## Finding the needle, missing the haystack
+
+<Slide
+  src="/talks/flo-2026-graph-rag/slide-2.webp"
+  alt="Slide: the question 'How did the Vendor X outage affect our Q3 risk?' returns four top matches (outage at 02:10, SLA clause 7, Q3 risk register, postmortem draft) with high similarity scores but question marks between them."
+  caption="Top matches found. How they connect: missing."
+/>
+
+Ask a vector-based assistant: *"How did the Vendor X outage affect our Q3 risk?"*
+
+Vector search does its job. It finds the outage log, the SLA clause, the Q3 risk register and the postmortem draft, all with similarity scores around 0.85 to 0.9. But each chunk was retrieved because it looks like the question, not because it's linked to the others. Nothing tells the model that Vendor X supplies the service that went down, or that the risk register entry is about that dependency. So the LLM gets four true fragments and has to guess the story that joins them.
+
+## Stop searching. Start mapping
+
+<Slide
+  src="/talks/flo-2026-graph-rag/slide-3.webp"
+  alt="Slide: a standard RAG pipeline (Documents, Chunk, Embed, Vector DB, Retrieve, LLM answer) upgraded in two places: indexing, where an LLM turns text into a map of entities like Doctor, Trial and Patient, and query time, where retrieval walks the graph or reads community summaries."
+  caption="The standard RAG pipeline, upgraded in two places."
+/>
+
+GraphRAG keeps the pipeline you already have and upgrades two steps.
+
+**At indexing time, an LLM turns text into a map.** As documents are processed, the model pulls out the entities and the relationships between them. A sentence like *"Dr. Rao ran the trial that Priya's treatment relies on"* becomes three nodes (a doctor, a trial, a patient) and the edges that link them. Across a whole corpus, these build up into a knowledge graph.
+
+**At query time, retrieval gets smarter.** Instead of only fetching the top-k most similar chunks, the system can walk the graph from the entities in the question, following real relationships to the facts that matter, or read summaries of whole groups of related entities.
+
+## Seeing the big picture
+
+<Slide
+  src="/talks/flo-2026-graph-rag/slide-4.webp"
+  alt="Slide: for the question 'Summarize the major risks from the last year', vector RAG lights up a few scattered chunks in a grid (a tiny slice), while GraphRAG covers the whole grid in colored communities (the whole corpus)."
+  caption="Top-k chunks see a tiny slice. Community summaries see the whole corpus."
+/>
+
+Some questions aren't about any one document: *"Summarize the major risks from the last year."*
+
+With vector RAG, the model only sees the handful of chunks that scored highest. Everything else in the corpus might as well not exist, so the summary is really a summary of five random paragraphs.
+
+GraphRAG groups the graph into **communities** of closely connected entities and writes a summary of each one ahead of time. A global question can then be answered from those summaries, which together cover the entire corpus.
+
+## No black boxes. No guessing
+
+<Slide
+  src="/talks/flo-2026-graph-rag/slide-5.webp"
+  alt="Slide: a small graph with a highlighted path from node 1 to node 4, next to an example audit trail: question 'Q3 outage impact', entity 'Vendor X', relation 'supplies Payments API', source 'postmortem.pdf, p.3', marked Traceable."
+  caption="Every answer comes with the path that produced it."
+/>
+
+Because the answer comes from a path through the graph, you can show that path. For the outage question, the audit trail reads: the question, the entity it's about (Vendor X), the relationship that matters (*supplies the Payments API*) and the source it came from (*postmortem.pdf, page 3*).
+
+For enterprise use, that's the difference between "the AI said so" and an answer a risk team can check.
+
+## The hybrid future
+
+<Slide
+  src="/talks/flo-2026-graph-rag/slide-6.webp"
+  alt="Slide: a user question goes to a router. Simple, fast questions go to a vector DB (simple, fast facts, cheap to index). Questions that need context go to a knowledge graph (complex, connected context, costs more to index)."
+  caption="Route each question to the cheapest store that can answer it."
+/>
+
+GraphRAG isn't free. Building the graph means running an LLM over every document, so it **costs more to index** than embedding chunks. Most questions don't need it either.
+
+The practical answer is a hybrid. A router looks at each question: simple factual lookups go to the vector database, which is fast and cheap; questions that need connected context go to the knowledge graph. You pay for the graph only where it earns its keep.
+
+## From the stage
+
+<PhotoGrid
+  caption="Rapid Talk Stage, Nagarro FLO 2026."
+  images={[
+    { src: "/talks/flo-2026-graph-rag/photo-stage.webp", alt: "Surya Mouly speaking into a microphone beside the screen showing the GraphRAG pipeline slide", width: 1600, height: 1067 },
+    { src: "/talks/flo-2026-graph-rag/photo-pointing-indexing.webp", alt: "Surya Mouly pointing at the 'Indexing: an LLM turns text into a map' part of the slide", width: 900, height: 1350 },
+    { src: "/talks/flo-2026-graph-rag/photo-portrait-banner.webp", alt: "Surya Mouly speaking in front of the Rapid Talk Stage banner", width: 900, height: 1350 },
+    { src: "/talks/flo-2026-graph-rag/photo-big-picture.webp", alt: "Surya Mouly gesturing toward the 'Seeing the big picture' slide", width: 900, height: 1350 },
+  ]}
+/>

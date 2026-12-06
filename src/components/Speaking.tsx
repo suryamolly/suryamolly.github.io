@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { portfolioData, SpeakingEngagement } from "@/data/portfolio";
-import { Mic, Calendar, MapPin, CheckCircle2, Sparkles, ExternalLink, MessageSquareQuote } from "lucide-react";
+import { Mic, Calendar, MapPin, CheckCircle2, Sparkles, ExternalLink, MessageSquareQuote, ArrowRight } from "lucide-react";
 import { LinkedinIcon } from "@/components/icons";
 
 export function Speaking() {
@@ -41,7 +42,7 @@ export function Speaking() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {speaking.map((item: SpeakingEngagement, index: number) => (
             <motion.article
-              key={item.title}
+              key={item.id}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -49,6 +50,23 @@ export function Speaking() {
               className="relative flex flex-col justify-between rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 p-6 sm:p-8 hover:border-sky-500/40 dark:hover:border-sky-500/30 transition-all hover:shadow-[0_4px_30px_rgba(56,189,248,0.08)] group"
             >
               <div>
+                {item.image && (
+                  <Link
+                    href={`/talks/${item.id}/`}
+                    className="block -mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-6 overflow-hidden rounded-t-2xl"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.image.src}
+                      alt={item.image.alt}
+                      width={1600}
+                      height={1067}
+                      loading="lazy"
+                      className="w-full aspect-[16/9] object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
+                    />
+                  </Link>
+                )}
+
                 {/* Header Row: Role Badge & Metadata */}
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
@@ -76,7 +94,7 @@ export function Speaking() {
 
                 {/* Title */}
                 <h3 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight mb-4 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-                  {item.title}
+                  <Link href={`/talks/${item.id}/`}>{item.title}</Link>
                 </h3>
 
                 {/* Description */}
@@ -114,9 +132,16 @@ export function Speaking() {
                   ))}
                 </div>
 
-                {/* Direct LinkedIn Post Action */}
-                {item.link && (
-                  <div className="pt-2">
+                {/* Talk page & LinkedIn post */}
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Link
+                    href={`/talks/${item.id}/`}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 transition-opacity group/talk"
+                  >
+                    <span>Talk details</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover/talk:translate-x-0.5 transition-transform" />
+                  </Link>
+                  {item.link && (
                     <a
                       href={item.link}
                       target="_blank"
@@ -127,8 +152,8 @@ export function Speaking() {
                       <span>View LinkedIn Post &amp; Discussion</span>
                       <ExternalLink className="w-3 h-3 opacity-70 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                     </a>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </motion.article>
           ))}
@@ -151,7 +176,7 @@ export function Speaking() {
                 Looking for a speaker, tech lead panelist, or podcast guest?
               </h4>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Available to speak on Mobile System Architecture, Samsung ONE UI internals, Flutter at scale, and Chain of Thought AI reasoning.
+                Available to speak on Mobile System Architecture, Samsung ONE UI internals, Flutter at scale, GraphRAG and LLM reasoning.
               </p>
             </div>
           </div>

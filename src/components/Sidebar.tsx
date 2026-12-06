@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
   Briefcase,
   PenLine,
+  BadgeCheck,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -187,6 +188,15 @@ export function Sidebar() {
               <Package className="w-5 h-5" />
             </a>
             <a
+              href={personal.flutterPro}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2.5 rounded-lg text-zinc-500 hover:text-indigo-500 transition-colors"
+              aria-label="Flutter Pro profile"
+            >
+              <BadgeCheck className="w-5 h-5" />
+            </a>
+            <a
               href={`mailto:${personal.email}`}
               className="p-2.5 rounded-lg text-zinc-500 hover:text-emerald-500 transition-colors"
               aria-label="Email"
@@ -346,6 +356,17 @@ export function Sidebar() {
               className="p-2 rounded-lg text-zinc-500 hover:text-sky-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
             >
               <Package className="w-4 h-4" />
+            </a>
+
+            <a
+              href={personal.flutterPro}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Flutter Pro Profile"
+              title="Flutter Pro"
+              className="p-2 rounded-lg text-zinc-500 hover:text-indigo-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+            >
+              <BadgeCheck className="w-4 h-4" />
             </a>
 
             <a

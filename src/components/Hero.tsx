@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Mail, BookOpen, Package } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Mail, BookOpen, Package, BadgeCheck } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { portfolioData } from "@/data/portfolio";
 
@@ -99,6 +99,16 @@ export function Hero() {
           >
             <Package className="w-4 h-4" />
             <span>pub.dev (muscle_mapper)</span>
+          </a>
+
+          <a
+            href={personal.flutterPro}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 text-indigo-600 dark:text-indigo-400 text-sm font-medium hover:bg-indigo-500/10 transition-colors"
+          >
+            <BadgeCheck className="w-4 h-4" />
+            <span>Flutter Pro</span>
           </a>
         </motion.div>
 
