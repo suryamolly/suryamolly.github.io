@@ -521,6 +521,7 @@ export const portfolioData = {
         "Walked through the two upgrades to a standard RAG pipeline: an LLM-built knowledge graph at indexing time, and graph walks or community summaries at query time.",
         "Made the case for traceable answers, and for a hybrid router that sends simple lookups to a vector DB and connected questions to the graph.",
       ],
+      link: "https://www.linkedin.com/feed/update/urn:li:activity:7535288153134350336/",
       tags: ["GraphRAG", "RAG", "Knowledge Graphs", "LLMs", "Enterprise AI", "Nagarro FLO"],
       image: {
         src: "/talks/flo-2026-graph-rag/photo-pointing.webp",
